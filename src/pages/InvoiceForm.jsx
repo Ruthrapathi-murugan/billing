@@ -22,7 +22,7 @@ const InvoiceForm = () => {
     taxRate: 18,
     notes: 'Thank you for your business!',
     items: [
-      { id: uuidv4(), description: '', quantity: 1, price: 0 }
+      { id: uuidv4(), hsn: '', description: '', quantity: 1, price: 0 }
     ]
   });
 
@@ -103,7 +103,7 @@ const InvoiceForm = () => {
   const addItem = () => {
     setFormData({
       ...formData,
-      items: [...formData.items, { id: uuidv4(), description: '', quantity: 1, price: 0 }]
+      items: [...formData.items, { id: uuidv4(), hsn: '', description: '', quantity: 1, price: 0 }]
     });
   };
 
@@ -225,6 +225,7 @@ const InvoiceForm = () => {
 
         <h4 style={{ marginBottom: '1rem', marginTop: '2rem', color: 'var(--primary)' }}>Line Items</h4>
         <div className="line-items-header">
+          <div>HSN/SAC</div>
           <div>Description</div>
           <div>Qty</div>
           <div>Price (₹)</div>
@@ -234,6 +235,45 @@ const InvoiceForm = () => {
 
         {formData.items.map((item, index) => (
           <div key={item.id} className="line-item-row">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+              <select
+                value={['998311', '998313', '998314', '998315', ''].includes(item.hsn) ? item.hsn : 'custom'}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === 'custom') {
+                    handleItemChange(index, 'hsn', '9983'); // starter custom HSN/SAC
+                  } else {
+                    handleItemChange(index, 'hsn', val);
+                    if (val === '998311') {
+                      handleItemChange(index, 'description', 'Management consulting & operational services');
+                    } else if (val === '998313') {
+                      handleItemChange(index, 'description', 'IT consulting & support services');
+                    } else if (val === '998314') {
+                      handleItemChange(index, 'description', 'IT design & development services');
+                    } else if (val === '998315') {
+                      handleItemChange(index, 'description', 'Hosting & IT infrastructure services');
+                    }
+                  }
+                }}
+              >
+                <option value="">Select HSN</option>
+                <option value="998311">998311 - Management Consulting</option>
+                <option value="998313">998313 - IT Consulting & Support</option>
+                <option value="998314">998314 - IT Design & Dev</option>
+                <option value="998315">998315 - Hosting & Cloud Services</option>
+                <option value="custom">Custom HSN...</option>
+              </select>
+              {!['998311', '998313', '998314', '998315', ''].includes(item.hsn) && (
+                <input
+                  type="text"
+                  value={item.hsn || ''}
+                  onChange={(e) => handleItemChange(index, 'hsn', e.target.value)}
+                  placeholder="Enter HSN/SAC"
+                  required
+                  style={{ marginTop: '0.25rem', padding: '0.5rem' }}
+                />
+              )}
+            </div>
             <input 
               type="text" 
               value={item.description} 
@@ -290,8 +330,12 @@ const InvoiceForm = () => {
               <span>₹{calculateSubtotal().toFixed(2)}</span>
             </div>
             <div className="total-row">
-              <span>Tax ({formData.taxRate}%):</span>
-              <span>₹{calculateTax().toFixed(2)}</span>
+              <span>CGST ({Number(formData.taxRate) / 2}%):</span>
+              <span>₹{(calculateTax() / 2).toFixed(2)}</span>
+            </div>
+            <div className="total-row">
+              <span>SGST ({Number(formData.taxRate) / 2}%):</span>
+              <span>₹{(calculateTax() / 2).toFixed(2)}</span>
             </div>
             <div className="total-row grand-total">
               <span>Total:</span>

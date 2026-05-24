@@ -170,15 +170,17 @@ const InvoicePreview = () => {
             <table style={{ width: '100%' }}>
               <thead>
                 <tr style={{ borderBottom: '2px solid var(--surface-border)' }}>
+                  <th style={{ padding: '10px 0', textAlign: 'left', width: '15%' }}>HSN/SAC</th>
                   <th style={{ padding: '10px 0', textAlign: 'left' }}>Description</th>
-                  <th style={{ padding: '10px 0', textAlign: 'center' }}>Qty</th>
-                  <th style={{ padding: '10px 0', textAlign: 'right' }}>Price</th>
-                  <th style={{ padding: '10px 0', textAlign: 'right' }}>Total</th>
+                  <th style={{ padding: '10px 0', textAlign: 'center', width: '10%' }}>Qty</th>
+                  <th style={{ padding: '10px 0', textAlign: 'right', width: '15%' }}>Price</th>
+                  <th style={{ padding: '10px 0', textAlign: 'right', width: '15%' }}>Total</th>
                 </tr>
               </thead>
               <tbody>
                 {invoice.items.map((item, idx) => (
                   <tr key={idx} style={{ borderBottom: '1px solid var(--surface-border)' }}>
+                    <td style={{ padding: '15px 0', color: 'var(--text-muted)' }}>{item.hsn || '-'}</td>
                     <td style={{ padding: '15px 0' }}>{item.description}</td>
                     <td style={{ padding: '15px 0', textAlign: 'center' }}>{item.quantity}</td>
                     <td style={{ padding: '15px 0', textAlign: 'right' }}>₹{Number(item.price).toFixed(2)}</td>
@@ -196,9 +198,13 @@ const InvoicePreview = () => {
                 <span className="text-muted">Subtotal:</span>
                 <span>₹{Number(invoice.subtotal).toFixed(2)}</span>
               </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                <span className="text-muted">CGST ({Number(invoice.taxRate) / 2}%):</span>
+                <span>₹{(Number(invoice.taxAmount) / 2).toFixed(2)}</span>
+              </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', borderBottom: '1px solid var(--surface-border)', paddingBottom: '10px' }}>
-                <span className="text-muted">Tax ({invoice.taxRate}%):</span>
-                <span>₹{Number(invoice.taxAmount).toFixed(2)}</span>
+                <span className="text-muted">SGST ({Number(invoice.taxRate) / 2}%):</span>
+                <span>₹{(Number(invoice.taxAmount) / 2).toFixed(2)}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px' }}>
                 <span style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--primary)' }}>Total Due:</span>

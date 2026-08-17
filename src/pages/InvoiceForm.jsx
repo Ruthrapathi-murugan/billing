@@ -41,8 +41,9 @@ const InvoiceForm = () => {
       
       if (savedSettings) {
         const parsed = JSON.parse(savedSettings);
-        if (parsed.nextInvoiceNumber) {
-          nextNumber = parseInt(parsed.nextInvoiceNumber, 10);
+        const savedValue = Number(parsed.nextInvoiceNumber);
+        if (!Number.isNaN(savedValue) && savedValue > 0) {
+          nextNumber = savedValue;
         }
       }
       
@@ -237,7 +238,7 @@ const InvoiceForm = () => {
           <div key={item.id} className="line-item-row">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
               <select
-                value={['998311', '998313', '998314', '998315', ''].includes(item.hsn) ? item.hsn : 'custom'}
+                value={['998311', '998313', '998314', '998315', '9983', '998321', '998322', '998323', ''].includes(item.hsn) ? item.hsn : 'custom'}
                 onChange={(e) => {
                   const val = e.target.value;
                   if (val === 'custom') {
@@ -252,6 +253,12 @@ const InvoiceForm = () => {
                       handleItemChange(index, 'description', 'IT design & development services');
                     } else if (val === '998315') {
                       handleItemChange(index, 'description', 'Hosting & IT infrastructure services');
+                    } else if (val === '998321') {
+                      handleItemChange(index, 'description', 'Website design & development services');
+                    } else if (val === '998322') {
+                      handleItemChange(index, 'description', 'SEO optimization & digital marketing services');
+                    } else if (val === '998323') {
+                      handleItemChange(index, 'description', 'Hotel management & hospitality support services');
                     }
                   }
                 }}
@@ -261,9 +268,12 @@ const InvoiceForm = () => {
                 <option value="998313">998313 - IT Consulting & Support</option>
                 <option value="998314">998314 - IT Design & Dev</option>
                 <option value="998315">998315 - Hosting & Cloud Services</option>
+                <option value="998321">998321 - Web Development Services</option>
+                <option value="998322">998322 - SEO Services</option>
+                <option value="998323">998323 - Hotel Management Services</option>
                 <option value="custom">Custom HSN...</option>
               </select>
-              {!['998311', '998313', '998314', '998315', ''].includes(item.hsn) && (
+              {!['998311', '998313', '998314', '998315', '998321', '998322', '998323', ''].includes(item.hsn) && (
                 <input
                   type="text"
                   value={item.hsn || ''}

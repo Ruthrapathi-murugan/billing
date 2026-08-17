@@ -1,28 +1,40 @@
 import React, { useState, useEffect } from 'react';
 import { Save } from 'lucide-react';
 
+const defaultSettings = {
+  companyName: 'Ruthra Digital Solutions',
+  companyEmail: 'ruthradigitalsolutions@outlook.com',
+  companyPhone: '',
+  companyWebsite: 'www.ruthradigitalsolutions.com',
+  companyAddress: '139, Esi hospital backside, Laxmipuram, Palani, Tamil Nadu 624601',
+  companyGST: '33CLQPR4595E1ZK',
+  logo: '/logo.PNG',
+  nextInvoiceNumber: 1,
+  nextQuotationNumber: 1
+};
+
 const Settings = () => {
-  const [settings, setSettings] = useState({
-    companyName: 'Ruthra Digital Solutions',
-    companyEmail: 'ruthradigitalsolutions@outlook.com',
-    companyPhone: '',
-    companyWebsite: 'www.ruthradigitalsolutions.com',
-    companyAddress: '139, Esi hospital backside, Laxmipuram, Palani, Tamil Nadu 624601',
-    companyGST: '33CLQPR4595E1ZK',
-    logo: '/logo.PNG', // Default to the logo in public folder
-    nextInvoiceNumber: 1 // Allow forcing the next sequence number
-  });
+  const [settings, setSettings] = useState(defaultSettings);
 
   useEffect(() => {
     const saved = localStorage.getItem('companySettings');
     if (saved) {
-      setSettings(JSON.parse(saved));
+      try {
+        const parsed = JSON.parse(saved);
+        setSettings({ ...defaultSettings, ...parsed });
+      } catch (error) {
+        console.error('Failed to parse saved settings:', error);
+      }
     }
   }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setSettings(prev => ({ ...prev, [name]: value }));
+    const isSequenceField = ['nextInvoiceNumber', 'nextQuotationNumber'].includes(name);
+    setSettings(prev => ({
+      ...prev,
+      [name]: isSequenceField ? Number(value) || 1 : value
+    }));
   };
 
   const handleLogoUpload = (e) => {
@@ -38,7 +50,15 @@ const Settings = () => {
 
   const handleSave = () => {
     try {
-      localStorage.setItem('companySettings', JSON.stringify(settings));
+      const normalizedSettings = {
+        ...defaultSettings,
+        ...settings,
+        nextInvoiceNumber: Number(settings.nextInvoiceNumber) || 1,
+        nextQuotationNumber: Number(settings.nextQuotationNumber) || 1
+      };
+
+      localStorage.setItem('companySettings', JSON.stringify(normalizedSettings));
+      setSettings(normalizedSettings);
       alert('Settings saved successfully!');
     } catch (e) {
       console.error(e);
@@ -91,8 +111,13 @@ const Settings = () => {
           </div>
           <div className="form-group">
             <label>Next Invoice Sequence Number</label>
-            <input type="number" name="nextInvoiceNumber" value={settings.nextInvoiceNumber || 1} onChange={handleChange} />
+            <input type="number" min="1" name="nextInvoiceNumber" value={settings.nextInvoiceNumber || 1} onChange={handleChange} />
             <small className="text-muted">Set this to 1 to restart your numbering at 0001.</small>
+          </div>
+          <div className="form-group">
+            <label>Next Quotation Sequence Number</label>
+            <input type="number" min="1" name="nextQuotationNumber" value={settings.nextQuotationNumber || 1} onChange={handleChange} />
+            <small className="text-muted">Set this to 1 to restart quotation numbering at 0001.</small>
           </div>
         </div>
         

@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, FilePlus, Settings, PieChart } from 'lucide-react';
+import { LayoutDashboard, FilePlus, FileText, Settings, PieChart } from 'lucide-react';
 
 const Sidebar = () => {
   return (
@@ -19,6 +19,11 @@ const Sidebar = () => {
         <NavLink to="/invoice/new" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
           <FilePlus size={20} />
           <span>Create Invoice</span>
+        </NavLink>
+
+        <NavLink to="/quotation/new" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+          <FileText size={20} />
+          <span>Create Quotation</span>
         </NavLink>
 
         <NavLink to="/settings" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>

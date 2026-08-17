@@ -33,6 +33,7 @@ const isFirebaseConfigured = () => {
 };
 
 const COLLECTION_NAME = "invoices";
+const QUOTATIONS_COLLECTION_NAME = "quotations";
 let authPromise = null;
 
 const ensureFirebaseAuth = async () => {
@@ -147,10 +148,20 @@ const saveLocalInvoices = (invoices) => {
 };
 
 const CLIENTS_KEY = "clients";
+const QUOTATIONS_KEY = "quotations";
 
 export const getClients = () => {
   const data = localStorage.getItem(CLIENTS_KEY);
   return data ? JSON.parse(data) : [];
+};
+
+const getLocalQuotations = () => {
+  const data = localStorage.getItem(QUOTATIONS_KEY);
+  return data ? JSON.parse(data) : [];
+};
+
+const saveLocalQuotations = (quotations) => {
+  localStorage.setItem(QUOTATIONS_KEY, JSON.stringify(quotations));
 };
 
 export const saveClient = (clientData) => {
@@ -290,4 +301,108 @@ export const deleteInvoice = async (id) => {
   const invoices = getLocalInvoices();
   const filtered = invoices.filter(inv => inv.id !== id);
   saveLocalInvoices(filtered);
+};
+
+export const getQuotations = async () => {
+  if (isFirebaseConfigured()) {
+    try {
+      await ensureFirebaseAuth();
+      const querySnapshot = await getDocs(collection(db, QUOTATIONS_COLLECTION_NAME));
+      return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    } catch (error) {
+      console.error("Firebase quote query failed:", error?.message || error);
+      try {
+        const docs = await fetchFirestoreDocuments(QUOTATIONS_COLLECTION_NAME);
+        return docs;
+      } catch (restError) {
+        console.error("Firestore quote REST fallback also failed:", restError?.message || restError);
+      }
+    }
+  }
+
+  console.warn("Firebase not properly configured or unreachable. Using LocalStorage for quotations.");
+  return getLocalQuotations();
+};
+
+export const getQuotationById = async (id) => {
+  if (isFirebaseConfigured()) {
+    try {
+      await ensureFirebaseAuth();
+      const docRef = doc(db, QUOTATIONS_COLLECTION_NAME, id);
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) return { id: docSnap.id, ...docSnap.data() };
+      return null;
+    } catch (error) {
+      console.error("Firebase quote lookup failed:", error?.message || error);
+      try {
+        const docs = await fetchFirestoreDocuments(`${QUOTATIONS_COLLECTION_NAME}/${id}`);
+        return docs[0] || null;
+      } catch (restError) {
+        console.error("Firestore quote REST lookup also failed:", restError?.message || restError);
+      }
+    }
+  }
+
+  const quotations = getLocalQuotations();
+  return quotations.find(quote => quote.id === id) || null;
+};
+
+export const createQuotation = async (quotationData) => {
+  if (isFirebaseConfigured()) {
+    try {
+      await ensureFirebaseAuth();
+      const docRef = await addDoc(collection(db, QUOTATIONS_COLLECTION_NAME), quotationData);
+      return docRef.id;
+    } catch (error) {
+      console.warn("Firebase quote create failed. Using LocalStorage.", error);
+    }
+  }
+
+  const quotations = getLocalQuotations();
+  const newId = crypto.randomUUID();
+  const newQuotation = { id: newId, ...quotationData };
+  quotations.push(newQuotation);
+  saveLocalQuotations(quotations);
+  return newId;
+};
+
+export const updateQuotation = async (id, quotationData) => {
+  if (isFirebaseConfigured()) {
+    try {
+      await ensureFirebaseAuth();
+      const docRef = doc(db, QUOTATIONS_COLLECTION_NAME, id);
+      await updateDoc(docRef, quotationData);
+      return;
+    } catch (error) {
+      console.warn("Firebase quote update failed. Using LocalStorage.", error);
+    }
+  }
+
+  const quotations = getLocalQuotations();
+  const index = quotations.findIndex(quote => quote.id === id);
+  if (index > -1) {
+    quotations[index] = { ...quotations[index], ...quotationData };
+    saveLocalQuotations(quotations);
+  } else {
+    const newQuotation = { id, ...quotationData };
+    quotations.push(newQuotation);
+    saveLocalQuotations(quotations);
+  }
+};
+
+export const deleteQuotation = async (id) => {
+  if (isFirebaseConfigured()) {
+    try {
+      await ensureFirebaseAuth();
+      const docRef = doc(db, QUOTATIONS_COLLECTION_NAME, id);
+      await deleteDoc(docRef);
+      return;
+    } catch (error) {
+      console.warn("Firebase quote delete failed. Using LocalStorage.", error);
+    }
+  }
+
+  const quotations = getLocalQuotations();
+  const filtered = quotations.filter(quote => quote.id !== id);
+  saveLocalQuotations(filtered);
 };

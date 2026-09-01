@@ -156,11 +156,11 @@ const InvoicePreview = () => {
             <div style={{ textAlign: 'right' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '2rem', marginBottom: '5px' }}>
                 <span className="text-muted">Invoice Date:</span>
-                <span>{new Date(invoice.date).toLocaleDateString()}</span>
+                <span>{new Date(invoice.date).toLocaleDateString('en-GB')}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '2rem' }}>
                 <span className="text-muted">Due Date:</span>
-                <span>{new Date(invoice.dueDate || invoice.date).toLocaleDateString()}</span>
+                <span>{new Date(invoice.dueDate || invoice.date).toLocaleDateString('en-GB')}</span>
               </div>
             </div>
           </div>

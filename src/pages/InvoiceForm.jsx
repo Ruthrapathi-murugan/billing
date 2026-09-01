@@ -4,6 +4,26 @@ import { createInvoice, getInvoiceById, updateInvoice, getClients, saveClient, g
 import { Plus, Trash2, Save, ArrowLeft, Search } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 
+const formatDateForInput = (date) => {
+  if (!date) return '';
+  const [year, month, day] = String(date).slice(0, 10).split('-');
+  return year && month && day ? `${day}/${month}/${year}` : '';
+};
+
+const parseDateInput = (date) => {
+  const match = date.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!match) return null;
+
+  const [, day, month, year] = match;
+  const parsed = new Date(`${year}-${month}-${day}T00:00:00`);
+  return !Number.isNaN(parsed.getTime())
+    && parsed.getFullYear() === Number(year)
+    && parsed.getMonth() + 1 === Number(month)
+    && parsed.getDate() === Number(day)
+    ? `${year}-${month}-${day}`
+    : null;
+};
+
 const InvoiceForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -25,6 +45,7 @@ const InvoiceForm = () => {
       { id: uuidv4(), hsn: '', description: '', quantity: 1, price: 0 }
     ]
   });
+  const [dateInput, setDateInput] = useState(formatDateForInput(new Date().toISOString().split('T')[0]));
 
   useEffect(() => {
     if (isEditing) {
@@ -62,6 +83,7 @@ const InvoiceForm = () => {
       const data = await getInvoiceById(id);
       if (data) {
         setFormData(data);
+        setDateInput(formatDateForInput(data.date));
       } else {
         alert('Invoice not found');
         navigate('/');
@@ -93,6 +115,15 @@ const InvoiceForm = () => {
     }
 
     setFormData({ ...formData, [name]: value });
+  };
+
+  const handleDateChange = (e) => {
+    const value = e.target.value;
+    setDateInput(value);
+    const parsedDate = parseDateInput(value);
+    if (parsedDate) {
+      setFormData(prev => ({ ...prev, date: parsedDate }));
+    }
   };
 
   const handleItemChange = (index, field, value) => {
@@ -130,10 +161,17 @@ const InvoiceForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const parsedDate = parseDateInput(dateInput);
+    if (!parsedDate) {
+      alert('Enter the invoice date as DD/MM/YYYY.');
+      return;
+    }
     
     // Add calculated fields before saving
     const invoiceToSave = {
       ...formData,
+      date: parsedDate,
       subtotal: calculateSubtotal(),
       taxAmount: calculateTax(),
       grandTotal: calculateTotal()
@@ -194,7 +232,7 @@ const InvoiceForm = () => {
           </div>
           <div className="form-group">
             <label>Date</label>
-            <input type="date" name="date" value={formData.date} onChange={handleChange} required />
+            <input type="text" name="date" value={dateInput} onChange={handleDateChange} placeholder="DD/MM/YYYY" inputMode="numeric" required />
           </div>
         </div>
 

@@ -124,7 +124,7 @@ const Dashboard = () => {
                   <tr key={inv.id}>
                     <td style={{ fontWeight: 500 }}>{inv.invoiceNumber}</td>
                     <td>{inv.clientName}</td>
-                    <td>{new Date(inv.date).toLocaleDateString()}</td>
+                    <td>{new Date(inv.date).toLocaleDateString('en-GB')}</td>
                     <td style={{ fontWeight: 600 }}>₹{Number(inv.grandTotal).toFixed(2)}</td>
                     <td>
                       <div style={{ display: 'flex', gap: '0.5rem' }}>
